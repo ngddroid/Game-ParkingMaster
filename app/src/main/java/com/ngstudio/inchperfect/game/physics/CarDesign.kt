@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.physics
+package com.ngstudio.carparkingmaster.game.physics
 
 /** Visual design of a car (pure data, painted by render.CarPainter). Fractions are of length/width. */
 enum class Category(val title: String) {

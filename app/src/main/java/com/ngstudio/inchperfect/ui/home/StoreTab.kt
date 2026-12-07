@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.home
+package com.ngstudio.carparkingmaster.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -37,25 +37,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.ads.Ads
-import com.ngstudio.inchperfect.ads.Placement
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.Economy
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.core.UiThemes
-import com.ngstudio.inchperfect.game.render.Decal
-import com.ngstudio.inchperfect.game.render.WorldSkin
-import com.ngstudio.inchperfect.ui.components.CarPreview
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GameDialog
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.Segmented
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.ads.Ads
+import com.ngstudio.carparkingmaster.ads.Placement
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.Economy
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.core.UiThemes
+import com.ngstudio.carparkingmaster.game.render.Decal
+import com.ngstudio.carparkingmaster.game.render.WorldSkin
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.CarPreview
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GameDialog
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.Segmented
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 
 private enum class STab(val title: String) { SKINS("World Skins"), THEMES("UI Themes"), BOOSTERS("Boosters"), CHESTS("Chests") }
 
@@ -66,7 +67,7 @@ fun StoreTab() {
     var tab by remember { mutableStateOf(STab.SKINS) }
     var msg by remember { mutableStateOf<String?>(null) }
     var chestPrize by remember { mutableStateOf<String?>(null) }
-    var offer by remember { mutableStateOf<com.ngstudio.inchperfect.ui.components.Offer?>(null) }
+    var offer by remember { mutableStateOf<com.ngstudio.carparkingmaster.ui.components.Offer?>(null) }
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("STORE", style = Type.Title.copy(color = Palette.Text))
@@ -74,7 +75,7 @@ fun StoreTab() {
             Segmented(STab.entries.map { it to it.title }, tab, { tab = it })
             Spacer(Modifier.weight(1f))
             if (Ads.rewarded.available) ChunkyButton("FREE 100", Modifier.width(200.dp), color = Palette.Lime, textColor = Palette.Midnight, icon = Ic.COIN, height = 42.dp) {
-                Ads.rewarded.show(Placement.FREE_COINS, { GameRepo.addCoins(100); Audio.play(Sfx.COIN) })
+                Ads.rewarded.show(Placement.FREE_COINS, { GameRepo.addCoins(100); Analytics.logAdRewarded(Placement.FREE_COINS.name); Analytics.logEarnCurrency("store_ad", 100); Audio.play(Sfx.COIN) })
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -84,7 +85,7 @@ fun StoreTab() {
                     val owned = s.id in profile.ownedSkins
                     StoreCard(s.title, skinBlurb(s), owned, profile.skin == s.id, "%,d".format(s.price), { SkinSwatch(s) }) {
                         if (owned) GameRepo.update { it.copy(skin = s.id) }
-                        else offer = com.ngstudio.inchperfect.ui.components.Offer("${s.title} skin", coins = s.price) { GameRepo.update { it.copy(ownedSkins = it.ownedSkins + s.id, skin = s.id) } }
+                        else offer = com.ngstudio.carparkingmaster.ui.components.Offer("${s.title} skin", coins = s.price) { GameRepo.update { it.copy(ownedSkins = it.ownedSkins + s.id, skin = s.id) } }
                     }
                 }
             }
@@ -99,7 +100,7 @@ fun StoreTab() {
                         }
                     }) {
                         if (owned) GameRepo.update { it.copy(uiTheme = t.id) }
-                        else offer = com.ngstudio.inchperfect.ui.components.Offer("${t.title} theme", coins = t.price) { GameRepo.update { it.copy(ownedThemes = it.ownedThemes + t.id, uiTheme = t.id) } }
+                        else offer = com.ngstudio.carparkingmaster.ui.components.Offer("${t.title} theme", coins = t.price) { GameRepo.update { it.copy(ownedThemes = it.ownedThemes + t.id, uiTheme = t.id) } }
                     }
                 }
             }
@@ -121,12 +122,15 @@ fun StoreTab() {
                             Text(when (kind) { "rewind" -> "Undo the last 3 seconds, crashes included"; "ghost" -> "A ghost car drives the verified solution"; else -> "Half-speed driving for 12 seconds" },
                                 style = Type.Small.copy(color = Palette.TextDim, fontSize = 10.sp), modifier = Modifier.padding(vertical = 4.dp), maxLines = 2)
                             ChunkyButton("%,d".format(price), Modifier.fillMaxWidth(), icon = Ic.COIN, height = 42.dp, sound = Sfx.PURCHASE, style = Type.Button.copy(fontSize = 15.sp)) {
-                                if (GameRepo.spend(price)) GameRepo.addBooster(kind, 1) else msg = "Not enough coins"
+                                if (GameRepo.spend(price)) {
+                                    GameRepo.addBooster(kind, 1)
+                                    Analytics.logSpendCurrency("booster", kind, "coins", price)
+                                } else msg = "Not enough coins"
                             }
                             if (Ads.rewarded.available) {
                                 Spacer(Modifier.height(4.dp))
                                 ChunkyButton("WATCH AD", Modifier.fillMaxWidth(), color = Palette.Lime, textColor = Palette.Midnight, height = 38.dp, style = Type.Button.copy(fontSize = 14.sp)) {
-                                    Ads.rewarded.show(Placement.FREE_BOOSTER, { GameRepo.addBooster(kind, 1); Audio.play(Sfx.UNLOCK) })
+                                    Ads.rewarded.show(Placement.FREE_BOOSTER, { GameRepo.addBooster(kind, 1); Analytics.logAdRewarded(Placement.FREE_BOOSTER.name); Audio.play(Sfx.UNLOCK) })
                                 }
                             }
                         }
@@ -145,7 +149,12 @@ fun StoreTab() {
                         }
                         Spacer(Modifier.height(10.dp))
                         ChunkyButton("OPEN  %,d".format(Economy.CHEST_PRICE), Modifier.width(260.dp), color = Palette.Gold, textColor = Palette.Midnight, icon = Ic.COIN, sound = Sfx.CHEST) {
-                            if (GameRepo.spend(Economy.CHEST_PRICE)) chestPrize = openChest() else msg = "Not enough coins"
+                            if (GameRepo.spend(Economy.CHEST_PRICE)) {
+                                val prize = openChest()
+                                chestPrize = prize
+                                Analytics.logSpendCurrency("chest", "garage_chest", "coins", Economy.CHEST_PRICE)
+                                Analytics.logChestOpened("garage_chest", prize)
+                            } else msg = "Not enough coins"
                         }
                     }
                 }
@@ -160,7 +169,7 @@ fun StoreTab() {
             }
         }
     }
-    offer?.let { o -> com.ngstudio.inchperfect.ui.components.PurchaseDialog(o) { offer = null } }
+    offer?.let { o -> com.ngstudio.carparkingmaster.ui.components.PurchaseDialog(o) { offer = null } }
     chestPrize?.let { p ->
         GameDialog(onDismiss = { chestPrize = null }, glow = Palette.Gold) {
             Column(Modifier.width(340.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -205,7 +214,7 @@ private fun skinBlurb(s: WorldSkin) = when (s) {
 @Composable
 private fun SkinSwatch(s: WorldSkin) {
     val profile = GameRepo.profile.value
-    val car = com.ngstudio.inchperfect.game.physics.Cars.byId(profile.selectedCar)
+    val car = com.ngstudio.carparkingmaster.game.physics.Cars.byId(profile.selectedCar)
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             val bg = when (s) { WorldSkin.BLUEPRINT -> Color(0xFF0E3A6E); WorldSkin.AUTUMN -> Color(0xFF6E5A3A); WorldSkin.TOY -> Color(0xFF6FBF5A); WorldSkin.GOLDEN -> Color(0xFF5A4636); WorldSkin.PIXEL -> Color(0xFF3A3326); else -> Color(0xFF3B3F46) }

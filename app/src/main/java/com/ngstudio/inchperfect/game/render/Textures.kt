@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 import android.graphics.Bitmap
 import kotlin.math.floor

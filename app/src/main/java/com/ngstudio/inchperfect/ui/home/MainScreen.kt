@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.home
+package com.ngstudio.carparkingmaster.ui.home
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,25 +50,26 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.core.Economy
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.game.level.Districts
-import com.ngstudio.inchperfect.game.level.LEVELS_PER_DISTRICT
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.ui.components.CarPreview
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.CurrencyPill
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.CityBackground
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.components.RoundButton
-import com.ngstudio.inchperfect.ui.components.click
-import com.ngstudio.inchperfect.ui.components.darker
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.core.Economy
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.game.level.Districts
+import com.ngstudio.carparkingmaster.game.level.LEVELS_PER_DISTRICT
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.CarPreview
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.CurrencyPill
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.CityBackground
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.components.RoundButton
+import com.ngstudio.carparkingmaster.ui.components.click
+import com.ngstudio.carparkingmaster.ui.components.darker
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 
 enum class Tab(val id: String, val label: String, val ic: Ic) {
     GARAGE("garage", "Garage", Ic.GARAGE), STORE("store", "Store", Ic.STORE), PLAY("play", "Play", Ic.PLAY),
@@ -77,6 +79,7 @@ enum class Tab(val id: String, val label: String, val ic: Ic) {
 @Composable
 fun MainScreen(initialTab: String, onPlay: (Int) -> Unit, onSettings: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.entries.firstOrNull { it.id == initialTab } ?: Tab.PLAY) }
+    LaunchedEffect(tab) { Analytics.logScreen("main_${tab.id}") }
     val profile by GameRepo.profile.collectAsState()
     GameRepo.progressVersion.collectAsState().value
     Box(Modifier.fillMaxSize()) {
@@ -218,9 +221,11 @@ private fun PlayTab(onPlay: (Int) -> Unit, goTab: (Tab) -> Unit) {
                 val chestReady = profile.chestStars >= 50
                 MiniCard(Ic.CHEST, "CHEST", if (chestReady) "Open!" else "${profile.chestStars}/50", Modifier.weight(1f), chestReady) {
                     if (chestReady) {
-                        com.ngstudio.inchperfect.audio.Audio.play(com.ngstudio.inchperfect.audio.Sfx.CHEST)
+                        com.ngstudio.carparkingmaster.audio.Audio.play(com.ngstudio.carparkingmaster.audio.Sfx.CHEST)
                         GameRepo.update { it.copy(chestStars = it.chestStars - 50) }
                         GameRepo.addCoins(750); GameRepo.addBooster("rewind", 1)
+                        Analytics.logChestOpened("star_chest", "750 coins + rewind")
+                        Analytics.logEarnCurrency("star_chest", 750)
                     }
                 }
             }

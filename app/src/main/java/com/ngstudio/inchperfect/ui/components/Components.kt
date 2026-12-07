@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.components
+package com.ngstudio.carparkingmaster.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -57,14 +57,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.Haptics
-import com.ngstudio.inchperfect.game.render.CarLook
-import com.ngstudio.inchperfect.game.render.Sprites
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.Haptics
+import com.ngstudio.carparkingmaster.game.render.CarLook
+import com.ngstudio.carparkingmaster.game.render.Sprites
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 import kotlin.math.sin
 
 fun click(s: Sfx = Sfx.CLICK) { Audio.play(s); Haptics.light() }

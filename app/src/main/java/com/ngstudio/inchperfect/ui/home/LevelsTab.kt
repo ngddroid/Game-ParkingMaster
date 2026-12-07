@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.home
+package com.ngstudio.carparkingmaster.ui.home
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -46,25 +46,26 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.BuildConfig
-import com.ngstudio.inchperfect.ads.Ads
-import com.ngstudio.inchperfect.ads.Placement
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.core.Haptics
-import com.ngstudio.inchperfect.game.level.Districts
-import com.ngstudio.inchperfect.game.level.LEVELS_PER_DISTRICT
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GameDialog
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.components.StarRow
-import com.ngstudio.inchperfect.ui.components.click
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.BuildConfig
+import com.ngstudio.carparkingmaster.ads.Ads
+import com.ngstudio.carparkingmaster.ads.Placement
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.core.Haptics
+import com.ngstudio.carparkingmaster.game.level.Districts
+import com.ngstudio.carparkingmaster.game.level.LEVELS_PER_DISTRICT
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GameDialog
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.components.StarRow
+import com.ngstudio.carparkingmaster.ui.components.click
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 import kotlinx.coroutines.launch
 
 @Composable
@@ -212,7 +213,7 @@ private fun UnlockDialog(n: Int, onClose: () -> Unit, onUnlocked: () -> Unit) {
                     ChunkyButton("WATCH AD", Modifier.weight(1.3f), color = Palette.Gold, textColor = Palette.Midnight, icon = Ic.PLAY, height = 50.dp) {
                         loading = true
                         Ads.rewarded.show(Placement.UNLOCK_LEVEL, onReward = {
-                            GameRepo.unlockByAd(n); Audio.play(Sfx.UNLOCK); onUnlocked()
+                            GameRepo.unlockByAd(n); Analytics.logAdRewarded(Placement.UNLOCK_LEVEL.name); Audio.play(Sfx.UNLOCK); onUnlocked()
                         }, onFail = { loading = false })
                     }
                 }

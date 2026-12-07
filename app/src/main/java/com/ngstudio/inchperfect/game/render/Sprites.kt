@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -10,8 +10,8 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import com.ngstudio.inchperfect.game.physics.CarDesign
-import com.ngstudio.inchperfect.game.physics.CarSpec
+import com.ngstudio.carparkingmaster.game.physics.CarDesign
+import com.ngstudio.carparkingmaster.game.physics.CarSpec
 
 enum class Finish(val id: String, val title: String) {
     SOLID("solid", "Gloss"), METALLIC("metallic", "Metallic"), PEARL("pearl", "Pearl"), MATTE("matte", "Matte"), CHROME("chrome", "Chrome");

@@ -1,0 +1,481 @@
+/* Car Parking Master: Drive - website styles (home, Privacy Policy, Terms & Conditions).
+   Fully local: no network resources and no JavaScript. The same folder is shown inside the app
+   (assets/legal) and can be uploaded as the website. Blueprint navy, bay cyan and car orange, like the app icon.
+   Inside the game, LegalScreen.kt adds class="in-app" to <html>: that forces the dark look and a transparent
+   background so the in-game city shows through (see the "In-game mode" block at the end). */
+
+@font-face {
+  font-family: 'Bungee';
+  src: url('fonts/bungee.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sky-1: #F1F9FD;
+  --sky-2: #DCEDF6;
+  --navy: #0B1F33;
+  --navy-2: #12384F;
+  --midnight: #0B1026;
+  --bay: #19E3FF;
+  --bay-deep: #0A9CB8;
+  --car: #FF7A1A;
+  --car-light: #FFB36B;
+  --car-deep: #C4560A;
+  --lime: #9BFF3C;
+  --lime-deep: #4FA80E;
+  --paper: #FFFFFF;
+  --paper-2: #EEF7FB;
+  --ink: #0B1F33;
+  --ink-soft: #4F6478;
+  --accent: #0A86A6;
+  --link: #0A7FA0;
+  --link-visited: #B3500C;
+  --card-shadow: 0 3px 0 rgba(11, 31, 51, 0.10), 0 10px 22px rgba(11, 31, 51, 0.14);
+  --rule: rgba(11, 31, 51, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.6;
+  background-color: var(--sky-2);
+  background-image:
+    radial-gradient(circle at 15% 0, rgba(255, 122, 26, 0.16) 0, rgba(255, 122, 26, 0) 260px),
+    radial-gradient(circle at 90% 26%, rgba(25, 227, 255, 0.22) 0, rgba(25, 227, 255, 0) 280px),
+    linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 100%);
+  background-repeat: no-repeat;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+}
+
+/* ---------- Typography ---------- */
+
+h1, h2, .brand, .toc-title, .footer-title, .powered-label, .store-btn {
+  font-family: 'Bungee', 'Arial Black', Impact, -apple-system, Roboto, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+h3 { font-weight: 700; }
+
+p { margin: 0 0 0.8em; }
+p:last-child { margin-bottom: 0; }
+
+ul {
+  margin: 0.2em 0 0.9em;
+  padding-left: 1.25em;
+}
+ul:last-child { margin-bottom: 0; }
+li { margin-bottom: 0.35em; }
+li::marker { color: var(--car); }
+
+strong { color: var(--ink); font-weight: 650; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:visited { color: var(--link-visited); }
+
+.url {
+  font-family: ui-monospace, 'Roboto Mono', Menlo, monospace;
+  font-size: 0.86em;
+  word-break: break-all;
+  color: var(--ink-soft);
+}
+
+/* ---------- Hero: blueprint parking-lot banner ---------- */
+
+.sign {
+  position: relative;
+  margin: 6px 4px 22px;
+  padding: 26px 18px 22px;
+  text-align: center;
+  border-radius: 18px;
+  border: 3px solid var(--car);
+  background-color: var(--navy-2);
+  background-image:
+    radial-gradient(circle at 50% -20%, rgba(25, 227, 255, 0.30) 0, rgba(25, 227, 255, 0) 60%),
+    /* dashed parking bays along the bottom edge */
+    repeating-linear-gradient(90deg, rgba(25, 227, 255, 0.55) 0 3px, transparent 3px 64px),
+    /* blueprint grid */
+    repeating-linear-gradient(0deg, rgba(25, 227, 255, 0.09) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(25, 227, 255, 0.09) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #1C4F73 0%, var(--navy-2) 45%, #0A2133 100%);
+  background-size: auto, 100% 14px, auto, auto, auto;
+  background-position: center, left bottom, center, center, center;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, no-repeat;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 4px 0 var(--car-deep),
+    0 12px 26px rgba(11, 31, 51, 0.32);
+}
+
+/* little emblems in the corners */
+.suit {
+  position: absolute;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.95;
+}
+.suit.tl { top: 10px; left: 12px; }
+.suit.tr { top: 10px; right: 12px; }
+.suit.bl { bottom: 18px; left: 12px; }
+.suit.br { bottom: 18px; right: 12px; }
+
+.brand {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 4px 14px 3px;
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  color: var(--navy);
+  background: linear-gradient(180deg, var(--car-light), var(--car));
+  border: 2px solid var(--car-deep);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--car-deep);
+}
+
+.sign h1 {
+  margin: 12px 0 8px;
+  font-size: 29px;
+  line-height: 1.15;
+  color: #FFFFFF;
+  text-shadow:
+    -2px -2px 0 var(--navy),
+     2px -2px 0 var(--navy),
+    -2px  2px 0 var(--navy),
+     2px  2px 0 var(--navy),
+     0    4px 0 rgba(0, 0, 0, 0.4),
+     0    0  18px rgba(25, 227, 255, 0.55);
+}
+
+.effective {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(7, 10, 26, 0.45);
+  border: 1px solid rgba(25, 227, 255, 0.35);
+  border-radius: 8px;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  position: relative;
+  margin: 0 0 16px;
+  padding: 16px 16px 16px 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 40%),
+    var(--paper);
+  border-radius: 16px;
+  border-left: 6px solid var(--bay);
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: 12px;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.card h3 {
+  margin: 14px 0 6px;
+  font-size: 16.5px;
+  color: var(--accent);
+}
+
+/* orange "car" badge */
+.badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-family: -apple-system, Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #FFE2C4 0, var(--car) 58%, var(--car-deep) 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14), 0 2px 0 rgba(11, 31, 51, 0.32);
+  border: 2px solid var(--navy);
+}
+
+.note {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  border: 1px dashed rgba(11, 31, 51, 0.3);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.intro { border-left-color: var(--car); }
+
+/* ---------- Table of contents ---------- */
+
+.toc { border-left-color: var(--lime-deep); }
+
+.toc-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--navy);
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.toc li {
+  margin: 0;
+  padding: 5px 0;
+  line-height: 1.5;
+}
+.toc li + li { border-top: 1px solid var(--rule); }
+.toc li::marker { color: var(--car-deep); font-weight: 700; }
+
+.toc a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(11, 31, 51, 0.45);
+}
+.toc a:visited { color: var(--ink); }
+.toc a:active { color: var(--link); }
+
+/* ---------- Footer ---------- */
+
+.footer {
+  margin: 24px 4px 4px;
+  padding: 18px 16px;
+  text-align: center;
+  color: #FFFFFF;
+  border-radius: 18px;
+  border: 3px solid var(--car);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(25, 227, 255, 0.30) 0, rgba(25, 227, 255, 0) 60%),
+    repeating-linear-gradient(0deg, rgba(25, 227, 255, 0.08) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(25, 227, 255, 0.08) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, var(--navy-2) 0%, #0A2133 100%);
+  box-shadow: 0 4px 0 var(--car-deep), 0 10px 22px rgba(11, 31, 51, 0.3);
+}
+
+.footer .footer-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #FFFFFF;
+  text-shadow: 0 2px 0 var(--navy), 0 0 14px rgba(25, 227, 255, 0.5);
+}
+
+.footer p { margin: 0 0 4px; font-size: 14.5px; }
+
+.footer a,
+.footer a:visited { color: var(--car-light); font-weight: 600; }
+
+.footer .small { margin-top: 10px; font-size: 12.5px; opacity: 0.9; }
+
+/* a row of road markings under the footer */
+.suits-row {
+  height: 14px;
+  margin: 16px auto 0;
+  max-width: 220px;
+  font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Crect x='12' y='5.5' width='16' height='3' rx='1.5' fill='%23FF7A1A'/%3E%3Ccircle cx='4' cy='7' r='1.5' fill='%2319E3FF'/%3E%3Ccircle cx='36' cy='7' r='1.5' fill='%2319E3FF'/%3E%3C/svg%3E") repeat-x center / 40px 14px;
+  opacity: 0.9;
+}
+
+/* ---------- Powered by (studio logo at the very end) ---------- */
+
+.powered {
+  margin: 20px 0 8px;
+  text-align: center;
+}
+
+.powered-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.powered-logo {
+  display: block;
+  margin: 0 auto;
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  box-shadow: 0 4px 0 rgba(11, 31, 51, 0.2), 0 10px 22px rgba(11, 31, 51, 0.25);
+}
+
+/* ---------- Website home (index.html) ---------- */
+
+.home { text-align: center; }
+
+.home .app-logo {
+  display: block;
+  width: 168px;
+  height: 168px;
+  margin: 6px auto 16px;
+  border-radius: 38px;
+  box-shadow: 0 6px 0 rgba(11, 31, 51, 0.2), 0 16px 30px rgba(11, 31, 51, 0.28), 0 0 40px rgba(25, 227, 255, 0.30);
+}
+
+.home .lead { color: var(--ink-soft); margin: 0 auto 6px; max-width: 520px; }
+
+.games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.games li {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 2px solid var(--bay);
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--navy);
+}
+
+.store-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 220px;
+  margin: 22px auto 6px;
+  padding: 14px 24px;
+  font-size: 17px;
+  color: var(--navy);
+  text-decoration: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--car-light), var(--car));
+  border: 3px solid var(--car-deep);
+  box-shadow: 0 4px 0 var(--car-deep), 0 10px 20px rgba(11, 31, 51, 0.25);
+}
+.store-btn:visited { color: var(--navy); }
+
+.legal-links { margin: 22px 0 6px; font-size: 15px; }
+.legal-links a { color: var(--ink-soft); }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 360px) {
+  body { font-size: 15px; }
+  .sign h1 { font-size: 24px; }
+  .card { padding: 14px 13px 14px 15px; }
+  .card h2 { font-size: 15.5px; }
+}
+
+/* ---------- Dark mode (browser dark theme) ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #142039;
+    --paper-2: #0F182E;
+    --ink: #EAF6FF;
+    --ink-soft: #A9B8D6;
+    --accent: #19E3FF;
+    --link: #19E3FF;
+    --link-visited: #FFB36B;
+    --card-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 10px 22px rgba(0, 0, 0, 0.4);
+    --rule: rgba(234, 246, 255, 0.1);
+  }
+
+  body {
+    background-color: var(--midnight);
+    background-image:
+      radial-gradient(circle at 15% 0, rgba(255, 122, 26, 0.16) 0, rgba(255, 122, 26, 0) 300px),
+      radial-gradient(circle at 90% 30%, rgba(25, 227, 255, 0.14) 0, rgba(25, 227, 255, 0) 280px),
+      linear-gradient(180deg, #0E1A33 0%, var(--midnight) 55%, #070A1A 100%);
+  }
+
+  .card {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%),
+      var(--paper);
+    border-left-color: var(--bay);
+  }
+  .intro { border-left-color: var(--car); }
+  .toc { border-left-color: var(--lime); }
+
+  .card h2 { color: var(--bay); }
+  .card h3 { color: var(--car-light); }
+  strong { color: #FFFFFF; }
+
+  .toc-title { color: var(--bay); }
+  .toc a, .toc a:visited { color: var(--ink); border-bottom-color: rgba(25, 227, 255, 0.5); }
+  .toc li::marker { color: var(--car); }
+
+  .note { border-color: rgba(25, 227, 255, 0.3); }
+
+  .suits-row { opacity: 0.75; }
+  .powered-label { color: var(--bay); }
+
+  .games li { background: var(--paper); color: var(--bay); }
+  .legal-links a { color: var(--ink-soft); }
+}
+
+/* ---------- In-game mode (<html class="in-app">): always dark, transparent background ---------- */
+
+html.in-app {
+  --paper: rgba(20, 32, 57, 0.92);
+  --paper-2: rgba(15, 24, 46, 0.92);
+  --ink: #EAF6FF;
+  --ink-soft: #A9B8D6;
+  --accent: #19E3FF;
+  --link: #19E3FF;
+  --link-visited: #19E3FF;
+  --card-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 10px 22px rgba(0, 0, 0, 0.4);
+  --rule: rgba(234, 246, 255, 0.1);
+  color-scheme: dark;
+}
+html.in-app body { background: transparent; min-height: 0; }
+html.in-app .page { padding-top: 6px; }
+html.in-app .card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%), var(--paper);
+  border-left-color: var(--bay);
+}
+html.in-app .intro { border-left-color: var(--car); }
+html.in-app .toc { border-left-color: var(--lime); }
+html.in-app .card h2,
+html.in-app .toc-title,
+html.in-app .powered-label { color: var(--bay); }
+html.in-app .card h3 { color: var(--car-light); }
+html.in-app strong { color: #FFFFFF; }
+html.in-app .toc a { color: var(--ink); border-bottom-color: rgba(25, 227, 255, 0.5); }
+html.in-app .toc li::marker { color: var(--car); }
+html.in-app .note { border-color: rgba(25, 227, 255, 0.3); }

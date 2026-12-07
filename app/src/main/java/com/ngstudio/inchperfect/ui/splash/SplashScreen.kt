@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.splash
+package com.ngstudio.carparkingmaster.ui.splash
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -35,18 +35,18 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.game.level.LevelGenerator
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.ui.components.CarPreview
-import com.ngstudio.inchperfect.ui.components.CityBackground
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.theme.Bungee
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.game.level.LevelGenerator
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.ui.components.CarPreview
+import com.ngstudio.carparkingmaster.ui.components.CityBackground
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.theme.Bungee
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,7 +67,7 @@ fun SplashScreen(onDone: () -> Unit) {
         // warm-up: generate the next level and wait (briefly) for audio
         withContext(Dispatchers.Default) {
             val lvl = LevelGenerator.level(GameRepo.currentLevel())
-            com.ngstudio.inchperfect.game.render.Textures.warm(com.ngstudio.inchperfect.game.render.Renderer.neededTextures(lvl))
+            com.ngstudio.carparkingmaster.game.render.Textures.warm(com.ngstudio.carparkingmaster.game.render.Renderer.neededTextures(lvl))
         }
         load = 0.6f
         var waited = 0
@@ -95,8 +95,8 @@ fun SplashScreen(onDone: () -> Unit) {
         }
         Column(Modifier.align(Alignment.Center).offset(y = 70.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "INCH PERFECT",
-                style = TextStyle(fontFamily = Bungee, fontSize = 46.sp, letterSpacing = 3.sp,
+                "CAR PARKING MASTER",
+                style = TextStyle(fontFamily = Bungee, fontSize = 38.sp, letterSpacing = 2.sp,
                     brush = Brush.verticalGradient(listOf(Color.White, acc.primary))),
                 modifier = Modifier.graphicsLayer { scaleX = 0.6f + 0.4f * logo.value; scaleY = 0.6f + 0.4f * logo.value; alpha = logo.value.coerceIn(0f, 1f) },
             )
@@ -110,7 +110,7 @@ fun SplashScreen(onDone: () -> Unit) {
                     drawLine(if (i % 10 == 0) acc.secondary else acc.primary.copy(alpha = 0.8f), Offset(size.width * f, 0f), Offset(size.width * f, h), 3f)
                 }
             }
-            Text("CAR PARKING", style = Type.Small.copy(color = Palette.TextDim, letterSpacing = 8.sp, fontSize = 13.sp), modifier = Modifier.padding(top = 6.dp))
+            Text("DRIVE · PRECISION PARKING", style = Type.Small.copy(color = Palette.TextDim, letterSpacing = 6.sp, fontSize = 13.sp), modifier = Modifier.padding(top = 6.dp))
         }
         ProgressBar(load, Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).width(240.dp), height = 6.dp)
     }

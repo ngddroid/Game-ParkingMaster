@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -16,21 +16,21 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import com.ngstudio.inchperfect.game.GameSession
-import com.ngstudio.inchperfect.game.SessionState
-import com.ngstudio.inchperfect.game.level.Level
-import com.ngstudio.inchperfect.game.level.Lighting
-import com.ngstudio.inchperfect.game.level.MarkKind
-import com.ngstudio.inchperfect.game.level.ObKind
-import com.ngstudio.inchperfect.game.level.Obstacle
-import com.ngstudio.inchperfect.game.level.PropKind
-import com.ngstudio.inchperfect.game.level.Weather
-import com.ngstudio.inchperfect.game.level.ZoneKind
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.Disc
-import com.ngstudio.inchperfect.game.physics.CarSpec
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.sim.World
+import com.ngstudio.carparkingmaster.game.GameSession
+import com.ngstudio.carparkingmaster.game.SessionState
+import com.ngstudio.carparkingmaster.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.Lighting
+import com.ngstudio.carparkingmaster.game.level.MarkKind
+import com.ngstudio.carparkingmaster.game.level.ObKind
+import com.ngstudio.carparkingmaster.game.level.Obstacle
+import com.ngstudio.carparkingmaster.game.level.PropKind
+import com.ngstudio.carparkingmaster.game.level.Weather
+import com.ngstudio.carparkingmaster.game.level.ZoneKind
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.Disc
+import com.ngstudio.carparkingmaster.game.physics.CarSpec
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.sim.World
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -395,7 +395,7 @@ class Renderer(private val display: Typeface, var quality: Quality, var skin: Wo
         }
     }
 
-    private fun drawDecal(c: Canvas, pr: com.ngstudio.inchperfect.game.level.Prop) {
+    private fun drawDecal(c: Canvas, pr: com.ngstudio.carparkingmaster.game.level.Prop) {
         if (!onScreen(pr.x, pr.y, 2.0)) return
         val x = pr.x.toFloat(); val y = pr.y.toFloat(); val s = pr.size.toFloat()
         when (pr.kind) {
@@ -953,7 +953,7 @@ class Renderer(private val display: Typeface, var quality: Quality, var skin: Wo
     }
 
     // ======================================================== props
-    private fun drawProp(c: Canvas, pr: com.ngstudio.inchperfect.game.level.Prop) {
+    private fun drawProp(c: Canvas, pr: com.ngstudio.carparkingmaster.game.level.Prop) {
         when (pr.kind) {
             PropKind.TREE -> {
                 val r = (1.6 + (pr.variant % 5) * 0.25) * pr.size

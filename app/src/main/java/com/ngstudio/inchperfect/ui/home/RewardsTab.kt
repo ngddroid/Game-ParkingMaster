@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.home
+package com.ngstudio.carparkingmaster.ui.home
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -43,24 +43,25 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.ads.Ads
-import com.ngstudio.inchperfect.ads.Placement
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.Achievements
-import com.ngstudio.inchperfect.core.Economy
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.core.Haptics
-import com.ngstudio.inchperfect.core.Missions
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.components.Segmented
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.ads.Ads
+import com.ngstudio.carparkingmaster.ads.Placement
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.Achievements
+import com.ngstudio.carparkingmaster.core.Economy
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.core.Haptics
+import com.ngstudio.carparkingmaster.core.Missions
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.components.Segmented
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 import kotlinx.coroutines.launch
 
 private enum class RTab(val title: String) { DAILY("Daily"), SPIN("Lucky Spin"), MISSIONS("Missions"), TROPHIES("Trophies"), STATS("Stats") }
@@ -118,6 +119,7 @@ private fun Daily() {
             if (dayIdx == 3) GameRepo.addBooster("rewind", 1)
             if (dayIdx == 6) { GameRepo.addBooster("ghost", 1); GameRepo.addBooster("slowmo", 1) }
             GameRepo.update { it.copy(loginClaimedDay = today, loginStreak = streak + 1) }
+            Analytics.logDailyRewardClaimed(dayIdx + 1, streak + 1, reward)
         }
     }
 }
@@ -153,6 +155,8 @@ private fun Spin() {
             if (prize.coins > 0) GameRepo.addCoins(prize.coins)
             prize.booster?.let { GameRepo.addBooster(it, 1) }
             result = if (prize.coins > 0) "%,d coins".format(prize.coins) else "+1 ${prize.label}"
+            Analytics.logLuckySpin(prize.label, paid)
+            if (prize.coins > 0) Analytics.logEarnCurrency("lucky_spin", prize.coins)
             Audio.play(Sfx.UNLOCK)
             spinning = false
         }
@@ -191,7 +195,9 @@ private fun Spin() {
             ChunkyButton(if (free) "SPIN FREE" else "COME BACK TOMORROW", Modifier.width(300.dp), color = Palette.Gold, textColor = Palette.Midnight, enabled = free && !spinning, shimmer = free, sound = Sfx.SPIN) { spin(false) }
             if (!free && Ads.rewarded.available) {
                 Spacer(Modifier.height(10.dp))
-                ChunkyButton("WATCH AD · SPIN AGAIN", Modifier.width(300.dp), color = Palette.Lime, textColor = Palette.Midnight, enabled = !spinning, height = 46.dp) { Ads.rewarded.show(Placement.FREE_SPIN, { spin(true) }) }
+                ChunkyButton("WATCH AD · SPIN AGAIN", Modifier.width(300.dp), color = Palette.Lime, textColor = Palette.Midnight, enabled = !spinning, height = 46.dp) {
+                    Ads.rewarded.show(Placement.FREE_SPIN, { Analytics.logAdRewarded(Placement.FREE_SPIN.name); spin(true) })
+                }
             }
             result?.let { Text("YOU WON $it!", style = Type.Title.copy(color = Palette.Gold), modifier = Modifier.padding(top = 14.dp)) }
         }
@@ -220,7 +226,9 @@ private fun MissionsList() {
                     Spacer(Modifier.width(12.dp))
                     ChunkyButton(if (m.claimed) "DONE" else "+${m.reward}", Modifier.width(120.dp), color = if (m.done && !m.claimed) Palette.Lime else Color(0xFF3A4060),
                         textColor = if (m.done && !m.claimed) Palette.Midnight else Color.White, enabled = m.done && !m.claimed, icon = if (m.claimed) Ic.CHECK else Ic.COIN, height = 44.dp, sound = Sfx.COIN) {
-                        Missions.claim(GameRepo, i)
+                        val m = list[i]
+                        val earned = Missions.claim(GameRepo, i)
+                        if (earned > 0) Analytics.logMissionClaimed(m.kind.name, earned)
                     }
                 }
             }

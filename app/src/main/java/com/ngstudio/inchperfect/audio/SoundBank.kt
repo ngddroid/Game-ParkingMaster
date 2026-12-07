@@ -1,7 +1,7 @@
-package com.ngstudio.inchperfect.audio
+package com.ngstudio.carparkingmaster.audio
 
-import com.ngstudio.inchperfect.audio.Synth.Buf
-import com.ngstudio.inchperfect.audio.Synth.midi
+import com.ngstudio.carparkingmaster.audio.Synth.Buf
+import com.ngstudio.carparkingmaster.audio.Synth.midi
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.exp

@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.settings
+package com.ngstudio.carparkingmaster.ui.settings
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,30 +28,56 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.BuildConfig
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.game.input.Scheme
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GameDialog
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.CityBackground
-import com.ngstudio.inchperfect.ui.components.RoundButton
-import com.ngstudio.inchperfect.ui.components.SectionTitle
-import com.ngstudio.inchperfect.ui.components.Segmented
-import com.ngstudio.inchperfect.ui.components.SliderRow
-import com.ngstudio.inchperfect.ui.components.Toggle
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.ngstudio.carparkingmaster.BuildConfig
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.game.input.Scheme
+import com.ngstudio.carparkingmaster.notifications.LocalNotifications
+import com.ngstudio.carparkingmaster.notifications.NotificationHelper
+import com.ngstudio.carparkingmaster.notifications.PushNotifications
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GameDialog
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.CityBackground
+import com.ngstudio.carparkingmaster.ui.components.RoundButton
+import com.ngstudio.carparkingmaster.ui.components.SectionTitle
+import com.ngstudio.carparkingmaster.ui.components.Segmented
+import com.ngstudio.carparkingmaster.ui.components.SliderRow
+import com.ngstudio.carparkingmaster.ui.components.Toggle
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
+import com.ngstudio.carparkingmaster.update.UpdateUiState
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onLegal: (String) -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onLegal: (String) -> Unit,
+    onRequestNotificationPermission: (openIfDenied: Boolean) -> Unit = {},
+    updateState: UpdateUiState = UpdateUiState.Idle,
+    onCheckForUpdates: () -> Unit = {},
+    onCompleteUpdate: () -> Unit = {},
+) {
     val s by GameRepo.settings.collectAsState()
     val ctx = LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
+    var osNotifAllowed by remember { mutableStateOf(NotificationHelper.hasPermission(ctx)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                osNotifAllowed = NotificationHelper.hasPermission(ctx)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
     Box(Modifier.fillMaxSize()) {
         CityBackground(intensity = 0.5f)
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
@@ -83,6 +110,18 @@ fun SettingsScreen(onBack: () -> Unit, onLegal: (String) -> Unit) {
                                 Segmented(listOf(30 to "30", 60 to "60", 90 to "90"), s.fps, { f -> GameRepo.updateSettings { it.copy(fps = f) } })
                             }
                             ToggleLine(Ic.CHART, "Show speed", s.showFps) { v -> GameRepo.updateSettings { it.copy(showFps = v) } }
+                            ToggleLine(Ic.BELL, "Notifications", s.notificationsEnabled && osNotifAllowed) { enabled ->
+                                GameRepo.updateSettings { it.copy(notificationsEnabled = enabled) }
+                                Analytics.logNotificationSettingChanged(enabled)
+                                PushNotifications.syncSubscription(enabled)
+                                if (enabled) {
+                                    onRequestNotificationPermission(true)
+                                    osNotifAllowed = NotificationHelper.hasPermission(ctx)
+                                    LocalNotifications.scheduleAll(ctx)
+                                } else {
+                                    LocalNotifications.cancelAll(ctx)
+                                }
+                            }
                         }
                     }
                 }
@@ -107,8 +146,34 @@ fun SettingsScreen(onBack: () -> Unit, onLegal: (String) -> Unit) {
                                 ChunkyButton("PRIVACY", Modifier.weight(1f), color = Color(0xFF7B61FF), icon = Ic.SHIELD, height = 46.dp) { onLegal("privacy") }
                             }
                             ChunkyButton("SHARE THE GAME", Modifier.fillMaxWidth(), color = LocalAccent.current.secondary, icon = Ic.SPARK, height = 46.dp) {
-                                val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "I'm parking inch-perfect in Inch Perfect: Car Parking. 10,000 levels, can you beat me?") }
+                                Analytics.logShare()
+                                val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "I'm parking like a pro in Car Parking Master: Drive. 10,000 levels, can you beat me?") }
                                 ctx.startActivity(Intent.createChooser(i, "Share"))
+                            }
+                            val updateLabel = when (updateState) {
+                                UpdateUiState.Checking -> "CHECKING UPDATES…"
+                                is UpdateUiState.Downloading -> "DOWNLOADING ${updateState.progressPercent}%"
+                                UpdateUiState.Downloaded -> "RESTART TO UPDATE"
+                                else -> "CHECK FOR UPDATES"
+                            }
+                            ChunkyButton(
+                                updateLabel,
+                                Modifier.fillMaxWidth(),
+                                color = if (updateState is UpdateUiState.Downloaded) Palette.Lime else Color(0xFF2B6CB0),
+                                textColor = if (updateState is UpdateUiState.Downloaded) Palette.Midnight else Color.White,
+                                icon = Ic.DOWNLOAD,
+                                enabled = updateState !is UpdateUiState.Checking && updateState !is UpdateUiState.Downloading,
+                                height = 46.dp,
+                            ) {
+                                if (updateState is UpdateUiState.Downloaded) onCompleteUpdate() else onCheckForUpdates()
+                            }
+                            val updateMsg = when (updateState) {
+                                UpdateUiState.UpToDate -> "You're on the latest version!"
+                                is UpdateUiState.Info -> updateState.message
+                                else -> null
+                            }
+                            if (updateMsg != null) {
+                                Text(updateMsg, style = Type.Small.copy(color = Palette.Cyan), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                             }
                             ChunkyButton("RESET PROGRESS", Modifier.fillMaxWidth(), color = Palette.Red, icon = Ic.RESTART, height = 44.dp) { confirmReset = true }
                             Text("Version ${BuildConfig.VERSION_NAME}${if (BuildConfig.DEBUG) " · debug" else ""}", style = Type.Small.copy(color = Palette.TextDim), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

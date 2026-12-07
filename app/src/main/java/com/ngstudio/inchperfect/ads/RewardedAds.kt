@@ -1,8 +1,8 @@
-package com.ngstudio.inchperfect.ads
+package com.ngstudio.carparkingmaster.ads
 
 import android.os.Handler
 import android.os.Looper
-import com.ngstudio.inchperfect.BuildConfig
+import com.ngstudio.carparkingmaster.BuildConfig
 
 enum class Placement { UNLOCK_LEVEL, DOUBLE_COINS, FREE_SPIN, FREE_BOOSTER, FREE_COINS, REWIND }
 

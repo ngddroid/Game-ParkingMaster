@@ -1,8 +1,8 @@
-package com.ngstudio.inchperfect.game.physics
+package com.ngstudio.carparkingmaster.game.physics
 
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.M
-import com.ngstudio.inchperfect.game.math.Pose
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.M
+import com.ngstudio.carparkingmaster.game.math.Pose
 
 enum class EngineSound { I4, V6, V8, EV, TURBO, HYPER }
 

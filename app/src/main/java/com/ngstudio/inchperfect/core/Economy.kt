@@ -1,7 +1,7 @@
-package com.ngstudio.inchperfect.core
+package com.ngstudio.carparkingmaster.core
 
-import com.ngstudio.inchperfect.game.render.Decal
-import com.ngstudio.inchperfect.game.render.Finish
+import com.ngstudio.carparkingmaster.game.render.Decal
+import com.ngstudio.carparkingmaster.game.render.Finish
 
 /** All prices and rewards live here so the balance is easy to tune (and unit-test). */
 object Economy {

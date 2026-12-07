@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.input
+package com.ngstudio.carparkingmaster.game.input
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader

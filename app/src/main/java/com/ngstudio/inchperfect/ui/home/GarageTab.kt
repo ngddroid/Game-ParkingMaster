@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.home
+package com.ngstudio.carparkingmaster.ui.home
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -49,32 +49,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.res.ResourcesCompat
-import com.ngstudio.inchperfect.R
-import com.ngstudio.inchperfect.core.CarCustom
-import com.ngstudio.inchperfect.core.Economy
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.game.input.WheelDesign
-import com.ngstudio.inchperfect.game.input.WheelPainter
-import com.ngstudio.inchperfect.game.input.Wheels
-import com.ngstudio.inchperfect.game.physics.CarSpec
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.physics.Category
-import com.ngstudio.inchperfect.game.render.CarLook
-import com.ngstudio.inchperfect.game.render.Decal
-import com.ngstudio.inchperfect.game.render.Finish
-import com.ngstudio.inchperfect.ui.components.CarPreview
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.Offer
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.components.PurchaseDialog
-import com.ngstudio.inchperfect.ui.components.Segmented
-import com.ngstudio.inchperfect.ui.components.click
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.R
+import com.ngstudio.carparkingmaster.core.CarCustom
+import com.ngstudio.carparkingmaster.core.Economy
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.game.input.WheelDesign
+import com.ngstudio.carparkingmaster.game.input.WheelPainter
+import com.ngstudio.carparkingmaster.game.input.Wheels
+import com.ngstudio.carparkingmaster.game.physics.CarSpec
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.physics.Category
+import com.ngstudio.carparkingmaster.game.render.CarLook
+import com.ngstudio.carparkingmaster.game.render.Decal
+import com.ngstudio.carparkingmaster.game.render.Finish
+import com.ngstudio.carparkingmaster.ui.components.CarPreview
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.Offer
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.components.PurchaseDialog
+import com.ngstudio.carparkingmaster.ui.components.Segmented
+import com.ngstudio.carparkingmaster.ui.components.click
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 
 private enum class GTab(val title: String) { CARS("Cars"), WHEELS("Wheels"), PAINT("Paint"), FINISH("Finish"), WRAP("Wraps"), GLOW("Glow") }
 

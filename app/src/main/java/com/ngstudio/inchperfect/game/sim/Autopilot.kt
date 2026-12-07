@@ -1,7 +1,7 @@
-package com.ngstudio.inchperfect.game.sim
+package com.ngstudio.carparkingmaster.game.sim
 
-import com.ngstudio.inchperfect.game.level.Prim
-import com.ngstudio.inchperfect.game.math.M
+import com.ngstudio.carparkingmaster.game.level.Prim
+import com.ngstudio.carparkingmaster.game.math.M
 
 /**
  * Drives the verified reference solution through the REAL game physics.
@@ -22,7 +22,7 @@ class Autopilot(private val w: World, startIndex: Int = 0, private val stopAfter
     private var waitCheck = 0.0
     private var stepsDone = 0
     /** Steps are authored for the reference car; scale steering so any car follows the same curvature. */
-    private val steerScale = com.ngstudio.inchperfect.game.physics.Cars.REF.maxCurv / w.spec.maxCurv
+    private val steerScale = com.ngstudio.carparkingmaster.game.physics.Cars.REF.maxCurv / w.spec.maxCurv
 
     val done get() = idx >= steps.size || stepsDone >= stopAfter
 

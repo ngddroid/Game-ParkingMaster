@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.game
+package com.ngstudio.carparkingmaster.ui.game
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -12,7 +12,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import com.ngstudio.inchperfect.ui.components.Pulse
+import com.ngstudio.carparkingmaster.ui.components.Pulse
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,43 +58,44 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.ngstudio.inchperfect.BuildConfig
-import com.ngstudio.inchperfect.R
-import com.ngstudio.inchperfect.ads.Ads
-import com.ngstudio.inchperfect.ads.Placement
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.audio.Track
-import com.ngstudio.inchperfect.core.Achievement
-import com.ngstudio.inchperfect.core.Economy
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.core.Haptics
-import com.ngstudio.inchperfect.game.GameSession
-import com.ngstudio.inchperfect.game.GameView
-import com.ngstudio.inchperfect.game.SessionListener
-import com.ngstudio.inchperfect.game.SessionState
-import com.ngstudio.inchperfect.game.input.Controls
-import com.ngstudio.inchperfect.game.level.Districts
-import com.ngstudio.inchperfect.game.level.LEVEL_COUNT
-import com.ngstudio.inchperfect.game.level.Level
-import com.ngstudio.inchperfect.game.level.LevelGenerator
-import com.ngstudio.inchperfect.game.level.Lighting
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.render.Quality
-import com.ngstudio.inchperfect.game.render.Renderer
-import com.ngstudio.inchperfect.ui.components.ChunkyButton
-import com.ngstudio.inchperfect.ui.components.GameDialog
-import com.ngstudio.inchperfect.ui.components.GlassPanel
-import com.ngstudio.inchperfect.ui.components.Ic
-import com.ngstudio.inchperfect.ui.components.Icon
-import com.ngstudio.inchperfect.ui.components.CityBackground
-import com.ngstudio.inchperfect.ui.components.ProgressBar
-import com.ngstudio.inchperfect.ui.components.RoundButton
-import com.ngstudio.inchperfect.ui.components.StarRow
-import com.ngstudio.inchperfect.ui.components.click
-import com.ngstudio.inchperfect.ui.theme.LocalAccent
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.BuildConfig
+import com.ngstudio.carparkingmaster.R
+import com.ngstudio.carparkingmaster.ads.Ads
+import com.ngstudio.carparkingmaster.ads.Placement
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.audio.Track
+import com.ngstudio.carparkingmaster.core.Achievement
+import com.ngstudio.carparkingmaster.core.Economy
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.core.Haptics
+import com.ngstudio.carparkingmaster.game.GameSession
+import com.ngstudio.carparkingmaster.game.GameView
+import com.ngstudio.carparkingmaster.game.SessionListener
+import com.ngstudio.carparkingmaster.game.SessionState
+import com.ngstudio.carparkingmaster.game.input.Controls
+import com.ngstudio.carparkingmaster.game.level.Districts
+import com.ngstudio.carparkingmaster.game.level.LEVEL_COUNT
+import com.ngstudio.carparkingmaster.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.LevelGenerator
+import com.ngstudio.carparkingmaster.game.level.Lighting
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.render.Quality
+import com.ngstudio.carparkingmaster.game.render.Renderer
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.components.ChunkyButton
+import com.ngstudio.carparkingmaster.ui.components.GameDialog
+import com.ngstudio.carparkingmaster.ui.components.GlassPanel
+import com.ngstudio.carparkingmaster.ui.components.Ic
+import com.ngstudio.carparkingmaster.ui.components.Icon
+import com.ngstudio.carparkingmaster.ui.components.CityBackground
+import com.ngstudio.carparkingmaster.ui.components.ProgressBar
+import com.ngstudio.carparkingmaster.ui.components.RoundButton
+import com.ngstudio.carparkingmaster.ui.components.StarRow
+import com.ngstudio.carparkingmaster.ui.components.click
+import com.ngstudio.carparkingmaster.ui.theme.LocalAccent
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -139,6 +140,7 @@ fun GameScreen(levelNumber: Int, onExit: () -> Unit, onNext: (Int) -> Unit, onSe
         withContext(Dispatchers.Default) { r.prepare(l) }
         android.util.Log.i("IPPerf", "L$levelNumber renderer prepared in %.0f ms".format((System.nanoTime() - tPrep) / 1e6))
         loaded = Loaded(l, session, r)
+        Analytics.logLevelStart(l.number, Districts.of(l.number).name, spec.id)
         Audio.playMusic(if (l.lighting == Lighting.NIGHT) Track.NIGHT else Track.GAME)
         Audio.startEngine(spec.engine)
     }
@@ -175,15 +177,15 @@ fun GameScreen(levelNumber: Int, onExit: () -> Unit, onNext: (Int) -> Unit, onSe
                 factory = { context ->
                     val typeface = ResourcesCompat.getFont(context, R.font.bungee)!!
                     val controls = Controls(session.controls, typeface, settings.controls()) { kind -> if (kind == Controls.FB_GEAR) { Audio.play(Sfx.GEAR, 0.7f); Haptics.light() } else Haptics.light() }
-                    com.ngstudio.inchperfect.game.input.ActiveInput.controls = controls
-                    com.ngstudio.inchperfect.game.input.ActiveInput.state = session.controls
+                    com.ngstudio.carparkingmaster.game.input.ActiveInput.controls = controls
+                    com.ngstudio.carparkingmaster.game.input.ActiveInput.state = session.controls
                     GameView(context, session, ld.renderer, controls, settings.fps, settings.quality == "auto") { _: Quality -> }
                 },
                 modifier = Modifier.fillMaxSize(),
                 onRelease = {
                     it.stop()
-                    com.ngstudio.inchperfect.game.input.ActiveInput.controls = null
-                    com.ngstudio.inchperfect.game.input.ActiveInput.state = null
+                    com.ngstudio.carparkingmaster.game.input.ActiveInput.controls = null
+                    com.ngstudio.carparkingmaster.game.input.ActiveInput.state = null
                 },
             ) }
             Hud(ld.level, session, hud, profile.rewind, profile.ghost, profile.slowmo, settings.showFps, onPause = { session.pause(); Audio.play(Sfx.WHOOSH) }, onRestart = { retryKey++ })
@@ -200,11 +202,26 @@ fun GameScreen(levelNumber: Int, onExit: () -> Unit, onNext: (Int) -> Unit, onSe
             LaunchedEffect(hud.state) {
                 if (hud.state == SessionState.PARKED && outcome == null) {
                     val w = session.world
-                    outcome = GameRepo.recordWin(ld.level.number, session.stars, w.runTime, w.precision >= 90, w.coinsCollected, w.car.odometer, w.car.reverseDist, w.conesHit)
+                    val res = GameRepo.recordWin(ld.level.number, session.stars, w.runTime, w.precision >= 90, w.coinsCollected, w.car.odometer, w.car.reverseDist, w.conesHit)
+                    outcome = res
                     GameRepo.addPlayTime(w.runTime)
+                    val district = Districts.of(ld.level.number).name
+                    Analytics.logLevelWin(
+                        level = ld.level.number,
+                        district = district,
+                        stars = session.stars,
+                        precision = w.precision.toInt(),
+                        timeSec = w.runTime,
+                        cones = w.conesHit,
+                        perfect = w.precision >= 90,
+                        firstClear = res.firstClear,
+                        coinsEarned = res.reward.coins,
+                    )
+                    res.newAchievements.forEach { a -> Analytics.logAchievementUnlocked(a.id, a.title) }
                 }
                 if (hud.state == SessionState.CRASHED && !ld.level.tutorial) {
                     GameRepo.recordCrash(session.world.car.odometer, session.world.car.reverseDist)
+                    Analytics.logLevelCrash(ld.level.number, Districts.of(ld.level.number).name, hud.crashKind, session.world.runTime)
                 }
             }
 
@@ -212,15 +229,15 @@ fun GameScreen(levelNumber: Int, onExit: () -> Unit, onNext: (Int) -> Unit, onSe
                 SessionState.PAUSED -> PauseDialog(ld.level, onResume = { session.resume() }, onRestart = { retryKey++ }, onLevels = onExit, onSettings = onSettings)
                 SessionState.CRASHED -> if (!ld.level.tutorial) CrashDialog(hud.crashKind,
                     hasRewind = profile.rewind > 0,
-                    onRewind = { if (GameRepo.useBooster("rewind")) { GameRepo.noteRewind(); session.useRewind() } },
-                    onAdRewind = { Ads.rewarded.show(Placement.REWIND, { GameRepo.noteRewind(); session.useRewind() }) },
+                    onRewind = { if (GameRepo.useBooster("rewind")) { GameRepo.noteRewind(); Analytics.logBoosterUsed("rewind", ld.level.number); session.useRewind() } },
+                    onAdRewind = { Ads.rewarded.show(Placement.REWIND, { GameRepo.noteRewind(); Analytics.logAdRewarded(Placement.REWIND.name); session.useRewind() }) },
                     onRetry = { retryKey++ }, onMenu = onExit,
                 ) else OopsBanner()
                 SessionState.PARKED -> outcome?.let { o ->
                     ResultDialog(ld.level, session, o,
                         onNext = { if (ld.level.number < LEVEL_COUNT) onNext(ld.level.number + 1) else onExit() },
                         onRetry = { retryKey++ }, onMenu = onExit,
-                        onDouble = { Ads.rewarded.show(Placement.DOUBLE_COINS, { GameRepo.addCoins(o.reward.coins); Audio.play(Sfx.PURCHASE) }) })
+                        onDouble = { Ads.rewarded.show(Placement.DOUBLE_COINS, { GameRepo.addCoins(o.reward.coins); Analytics.logAdRewarded(Placement.DOUBLE_COINS.name); Analytics.logEarnCurrency("double_coins_ad", o.reward.coins); Audio.play(Sfx.PURCHASE) }) })
                 }
                 else -> {}
             }
@@ -261,7 +278,7 @@ private fun LoadingCard(n: Int) {
 
 // ================================================================== HUD
 @Composable
-private fun Hud(level: Level, s: GameSession, hud: com.ngstudio.inchperfect.game.Hud, rewinds: Int, ghosts: Int, slows: Int, showFps: Boolean, onPause: () -> Unit, onRestart: () -> Unit) {
+private fun Hud(level: Level, s: GameSession, hud: com.ngstudio.carparkingmaster.game.Hud, rewinds: Int, ghosts: Int, slows: Int, showFps: Boolean, onPause: () -> Unit, onRestart: () -> Unit) {
     val acc = LocalAccent.current
     Box(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
         // top-left: pause + boosters in one row (keeps the left edge free for the controls)
@@ -269,13 +286,13 @@ private fun Hud(level: Level, s: GameSession, hud: com.ngstudio.inchperfect.game
             RoundButton(Ic.PAUSE, onClick = onPause)
             Spacer(Modifier.width(4.dp))
             RoundButton(Ic.REWIND, size = 40.dp, badge = rewinds.toString(), enabled = rewinds > 0 && hud.state == SessionState.PLAYING) {
-                if (GameRepo.useBooster("rewind")) { GameRepo.noteRewind(); s.useRewind() }
+                if (GameRepo.useBooster("rewind")) { GameRepo.noteRewind(); Analytics.logBoosterUsed("rewind", level.number); s.useRewind() }
             }
             RoundButton(Ic.GHOST, size = 40.dp, badge = if (hud.ghost) "ON" else ghosts.toString(), enabled = ghosts > 0 && !hud.ghost) {
-                if (GameRepo.useBooster("ghost")) s.startGhost()
+                if (GameRepo.useBooster("ghost")) { Analytics.logBoosterUsed("ghost", level.number); s.startGhost() }
             }
             RoundButton(Ic.SLOW, size = 40.dp, badge = slows.toString(), enabled = slows > 0 && !hud.slowMo) {
-                if (GameRepo.useBooster("slowmo")) s.startSlowMo(12.0)
+                if (GameRepo.useBooster("slowmo")) { Analytics.logBoosterUsed("slowmo", level.number); s.startSlowMo(12.0) }
             }
             if (BuildConfig.DEBUG_TOOLS) RoundButton(Ic.SPARK, size = 40.dp, accent = Palette.Magenta, badge = if (hud.autoSolve) "ON" else "AI") { s.toggleAutoSolve() }
         }

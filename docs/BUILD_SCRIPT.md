@@ -58,7 +58,7 @@ Sources: I played levels 1–3 on the Realme (landscape), read the Play listing 
 | Rule | What we do |
 |---|---|
 | Name | **"Inch Perfect: Car Parking"** (25 characters). No Play app uses "Inch Perfect". "Parking Master" is already used by at least 2 apps (IVsystems, LIHUHU), so we avoid it in the title, keywords and icon. |
-| Package | Change `com.ngstudio.parkingmaster` → `com.ngstudio.inchperfect`. It is free to change because the app is not published yet. |
+| Package | Change `com.ngstudio.parkingmaster` → `com.ngstudio.carparkingmaster`. It is free to change because the app is not published yet. |
 | Look | Our own **"Midnight"** identity: deep navy `#0B1026`, electric cyan `#19E3FF`, sunset orange `#FF7A1A` CTA, lime `#9BFF3C` success, magenta `#FF3DA5` rare. The reference uses yellow/black hazard stripes and blue tiles; we use neither as a brand. |
 | Art | 100% original and procedurally drawn in code: cars, props and textures. Cars are fictional, with no real brands, logos or recognisable silhouettes. |
 | Fonts | **Bungee** (road-signage display font) and **Exo 2** (UI), both SIL Open Font License and bundled. |
@@ -479,7 +479,7 @@ At this pace a player can buy the second car around level 60 and something new e
 
 ## 12. Build steps (one phase, executed in this order)
 1. **Setup.**
-   - Rename the app to "Inch Perfect", the package to `com.ngstudio.inchperfect` and the Gradle project name.
+   - Rename the app to "Inch Perfect", the package to `com.ngstudio.carparkingmaster` and the Gradle project name.
    - Add the dependencies and build flags (`ADS_SIMULATED`).
    - Manifest changes: landscape, game category, immersive.
    - Add the Bungee and Exo 2 fonts. 🔒 download
@@ -544,7 +544,7 @@ At this pace a player can buy the second car around level 60 and something new e
 
 ## 14. Approval checklist (defaults in **bold**; tell me if you want something different)
 1. **Name:** **"Inch Perfect: Car Parking"**, or your own name. I do *not* recommend "Parking Master".
-2. **Package:** **change to `com.ngstudio.inchperfect`**, or keep `com.ngstudio.parkingmaster`.
+2. **Package:** **change to `com.ngstudio.carparkingmaster`**, or keep `com.ngstudio.parkingmaster`.
 3. 🔒 **Downloads needed:** Bungee-Regular.ttf and Exo2 variable .ttf from `github.com/google/fonts` (OFL licence, about 0.3 MB in total). Nothing else is downloaded.
 4. **Legal page details:** the developer name and support email to show in Terms and Privacy. I'll use the placeholder **"NG Studio" / support@example.com** until you give real ones.
 5. **Release signing:** **use the debug key for local release testing**, until you supply your upload keystore.

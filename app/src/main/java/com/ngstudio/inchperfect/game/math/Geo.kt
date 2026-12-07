@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.math
+package com.ngstudio.carparkingmaster.game.math
 
 /**
  * Deterministic math helpers. Everything that influences gameplay or level generation goes

@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game
+package com.ngstudio.carparkingmaster.game
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -8,9 +8,9 @@ import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import com.ngstudio.inchperfect.game.input.Controls
-import com.ngstudio.inchperfect.game.render.Quality
-import com.ngstudio.inchperfect.game.render.Renderer
+import com.ngstudio.carparkingmaster.game.input.Controls
+import com.ngstudio.carparkingmaster.game.render.Quality
+import com.ngstudio.carparkingmaster.game.render.Renderer
 
 /**
  * Hosts the game loop: a dedicated thread steps the simulation (fixed 120 Hz inside the session)
@@ -100,7 +100,7 @@ class GameView(
             if (fpsAcc >= 1.0) {
                 fps = (fpsFrames / fpsAcc).toFloat(); fpsAcc = 0.0; fpsFrames = 0
                 session.fps = fps
-                if (com.ngstudio.inchperfect.BuildConfig.DEBUG) android.util.Log.i("IPPerf", "L${session.level.number} fps=%.1f q=${renderer.quality} work=%.1fms".format(fps, workMs))
+                if (com.ngstudio.carparkingmaster.BuildConfig.DEBUG) android.util.Log.i("IPPerf", "L${session.level.number} fps=%.1f q=${renderer.quality} work=%.1fms".format(fps, workMs))
             }
             if (autoQuality && session.clock > 2.5 && sampled < 360) {
                 sampled++

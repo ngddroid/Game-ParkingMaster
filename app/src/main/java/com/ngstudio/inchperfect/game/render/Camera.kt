@@ -1,8 +1,8 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 import android.graphics.Canvas
 import android.graphics.RectF
-import com.ngstudio.inchperfect.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.Level
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot

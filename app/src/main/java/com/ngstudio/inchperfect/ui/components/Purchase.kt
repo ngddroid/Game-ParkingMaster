@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.components
+package com.ngstudio.carparkingmaster.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,14 +22,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.padding
-import com.ngstudio.inchperfect.BuildConfig
-import com.ngstudio.inchperfect.ads.Ads
-import com.ngstudio.inchperfect.ads.Placement
-import com.ngstudio.inchperfect.audio.Audio
-import com.ngstudio.inchperfect.audio.Sfx
-import com.ngstudio.inchperfect.core.GameRepo
-import com.ngstudio.inchperfect.ui.theme.Palette
-import com.ngstudio.inchperfect.ui.theme.Type
+import com.ngstudio.carparkingmaster.BuildConfig
+import com.ngstudio.carparkingmaster.ads.Ads
+import com.ngstudio.carparkingmaster.ads.Placement
+import com.ngstudio.carparkingmaster.audio.Audio
+import com.ngstudio.carparkingmaster.audio.Sfx
+import com.ngstudio.carparkingmaster.core.GameRepo
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.ui.theme.Palette
+import com.ngstudio.carparkingmaster.ui.theme.Type
 
 /** Something that can be bought with coins or stars (or, in debug builds, a simulated ad). */
 class Offer(val title: String, val coins: Int = 0, val stars: Int = 0, val grant: () -> Unit)
@@ -68,12 +69,17 @@ fun PurchaseDialog(offer: Offer, preview: (@Composable () -> Unit)? = null, onCl
                         textColor = if (affordable) Palette.Midnight else Palette.TextDim, icon = if (offer.stars > 0) Ic.STAR else Ic.COIN, height = 50.dp, sound = Sfx.PURCHASE,
                         style = Type.Button.copy(fontSize = 15.sp)) {
                         val ok = if (offer.stars > 0) GameRepo.spendStars(offer.stars) else GameRepo.spend(offer.coins)
-                        if (ok) { offer.grant(); Audio.play(Sfx.UNLOCK); onClose() } else { error = if (offer.stars > 0) "Not enough stars" else "Not enough coins"; Audio.play(Sfx.LOCKED) }
+                        if (ok) {
+                            offer.grant()
+                            Analytics.logSpendCurrency("unlock_offer", offer.title, if (offer.stars > 0) "stars" else "coins", if (offer.stars > 0) offer.stars else offer.coins)
+                            Audio.play(Sfx.UNLOCK)
+                            onClose()
+                        } else { error = if (offer.stars > 0) "Not enough stars" else "Not enough coins"; Audio.play(Sfx.LOCKED) }
                     }
                     if (Ads.rewarded.available) {
                         ChunkyButton("WATCH AD", Modifier.weight(1f), color = Palette.Gold, textColor = Palette.Midnight, icon = Ic.PLAY, height = 50.dp, style = Type.Button.copy(fontSize = 15.sp)) {
                             loading = true
-                            Ads.rewarded.show(Placement.FREE_BOOSTER, onReward = { offer.grant(); Audio.play(Sfx.UNLOCK); loading = false; onClose() }, onFail = { loading = false })
+                            Ads.rewarded.show(Placement.FREE_BOOSTER, onReward = { offer.grant(); Analytics.logAdRewarded("unlock_offer"); Audio.play(Sfx.UNLOCK); loading = false; onClose() }, onFail = { loading = false })
                         }
                     }
                 }

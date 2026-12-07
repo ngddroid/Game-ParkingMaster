@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.theme
+package com.ngstudio.carparkingmaster.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,9 +10,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.ngstudio.inchperfect.R
-import com.ngstudio.inchperfect.core.UiTheme
-import com.ngstudio.inchperfect.core.UiThemes
+import com.ngstudio.carparkingmaster.R
+import com.ngstudio.carparkingmaster.core.UiTheme
+import com.ngstudio.carparkingmaster.core.UiThemes
 
 val Bungee = FontFamily(Font(R.font.bungee))
 

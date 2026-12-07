@@ -1,11 +1,11 @@
-package com.ngstudio.inchperfect.game.level
+package com.ngstudio.carparkingmaster.game.level
 
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.Disc
-import com.ngstudio.inchperfect.game.math.M
-import com.ngstudio.inchperfect.game.math.Pose
-import com.ngstudio.inchperfect.game.math.Rng
-import com.ngstudio.inchperfect.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.Disc
+import com.ngstudio.carparkingmaster.game.math.M
+import com.ngstudio.carparkingmaster.game.math.Pose
+import com.ngstudio.carparkingmaster.game.math.Rng
+import com.ngstudio.carparkingmaster.game.physics.Cars
 
 enum class Final { OPEN_BAY, FWD_BAY, REV_BAY, ANGLED, PARALLEL, GARAGE, DOCK, PILLARS, TRAILER_PULL }
 enum class Seg { STRAIGHT, CORNER, S_BEND, SLALOM, HAIRPIN, TRAFFIC, GATE, TIGHT_TURN, ICE, TURNTABLE }
@@ -623,7 +623,7 @@ class Gen(private val p: Plan, private val rng: Rng) {
                     val dx = a.cx - c.cx; val dy = a.cy - c.cy
                     val lim = a.radius + c.radius + minSep
                     if (dx * dx + dy * dy < lim * lim) {
-                        if (com.ngstudio.inchperfect.game.math.Collide.boxBoxDist(a, c) < minSep) return false
+                        if (com.ngstudio.carparkingmaster.game.math.Collide.boxBoxDist(a, c) < minSep) return false
                     }
                 }
                 j += stride
@@ -635,7 +635,7 @@ class Gen(private val p: Plan, private val rng: Rng) {
             val wide = Box(band.cx, band.cy, band.hl + 1.5, band.hw, band.a)
             for (k in boxes.indices step 2) {
                 if (segs[k] == roadSegs[bi]) continue
-                if (com.ngstudio.inchperfect.game.math.Collide.boxBox(wide, boxes[k])) return false
+                if (com.ngstudio.carparkingmaster.game.math.Collide.boxBox(wide, boxes[k])) return false
             }
         }
         return true

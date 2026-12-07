@@ -1,16 +1,18 @@
-package com.ngstudio.inchperfect.core
+package com.ngstudio.carparkingmaster.core
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.ngstudio.inchperfect.game.input.ControlsConfig
-import com.ngstudio.inchperfect.game.input.Scheme
-import com.ngstudio.inchperfect.game.level.LEVEL_COUNT
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.render.CarLook
-import com.ngstudio.inchperfect.game.render.Decal
-import com.ngstudio.inchperfect.game.render.Finish
-import com.ngstudio.inchperfect.game.render.Quality
-import com.ngstudio.inchperfect.game.render.WorldSkin
+import com.ngstudio.carparkingmaster.game.input.ControlsConfig
+import com.ngstudio.carparkingmaster.game.input.Scheme
+import com.ngstudio.carparkingmaster.game.level.LEVEL_COUNT
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.render.CarLook
+import com.ngstudio.carparkingmaster.game.render.Decal
+import com.ngstudio.carparkingmaster.game.render.Finish
+import com.ngstudio.carparkingmaster.game.render.Quality
+import com.ngstudio.carparkingmaster.game.render.WorldSkin
+import com.ngstudio.carparkingmaster.telemetry.Analytics
+import com.ngstudio.carparkingmaster.telemetry.CrashReporter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.DataInputStream
@@ -34,9 +36,10 @@ data class Settings(
     val fps: Int = 60,
     val sensors: Boolean = true,
     val showFps: Boolean = false,
+    val notificationsEnabled: Boolean = true,
 ) {
     fun controls(wheelId: String = GameRepo.profile.value.selectedWheel) =
-        ControlsConfig(scheme, leftHanded, ctrlSize, ctrlOpacity, sensitivity, autoCenter, com.ngstudio.inchperfect.game.input.Wheels.byId(wheelId))
+        ControlsConfig(scheme, leftHanded, ctrlSize, ctrlOpacity, sensitivity, autoCenter, com.ngstudio.carparkingmaster.game.input.Wheels.byId(wheelId))
 }
 
 data class CarCustom(val color: Int, val finish: Finish = Finish.SOLID, val decal: Decal = Decal.NONE, val accent: Int = 0xFFFFFF, val glow: Int = 0)
@@ -121,12 +124,16 @@ object GameRepo {
         _missions.value = Missions.load(prefs, today())
     }
 
+    fun isNotificationPromptShown(): Boolean = prefs.getBoolean("notif_prompt_shown", false)
+
+    fun markNotificationPromptShown() = prefs.edit().putBoolean("notif_prompt_shown", true).apply()
+
     fun today(): Long = LocalDate.now().toEpochDay()
 
     /** Drops items that no longer exist (e.g. retired skins/wheels) and repairs selections. */
     private fun sanitize(p: Profile): Profile {
         val skins = p.ownedSkins.filter { id -> WorldSkin.entries.any { it.id == id } }.toSet() + "classic"
-        val wheels = p.ownedWheels.filter { id -> com.ngstudio.inchperfect.game.input.Wheels.ALL.any { it.id == id } }.toSet() + "classic"
+        val wheels = p.ownedWheels.filter { id -> com.ngstudio.carparkingmaster.game.input.Wheels.ALL.any { it.id == id } }.toSet() + "classic"
         val cars = p.ownedCars.filter { id -> Cars.ALL.any { it.id == id } }.toSet() + "rookie"
         return p.copy(
             ownedSkins = skins, skin = if (p.skin in skins) p.skin else "classic",
@@ -146,7 +153,9 @@ object GameRepo {
                 for (i in 0 until n) { val f = inp.readFloat(); if (i < best.size) best[i] = f }
                 if (ver >= 2) { val len = inp.readInt(); val bytes = ByteArray(len); inp.readFully(bytes); adUnlocked.or(BitSet.valueOf(bytes)) }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            CrashReporter.recordNonFatal("GameRepo.loadProgress", e)
+        }
         recount()
     }
 
@@ -164,7 +173,9 @@ object GameRepo {
                     out.writeInt(adCopy.size); out.write(adCopy)
                 }
                 tmp.renameTo(progressFile)
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                CrashReporter.recordNonFatal("GameRepo.saveProgress", e)
+            }
         }
     }
 
@@ -248,9 +259,18 @@ object GameRepo {
         when (kind) { "rewind" -> it.copy(rewind = it.rewind + n); "ghost" -> it.copy(ghost = it.ghost + n); else -> it.copy(slowmo = it.slowmo + n) }
     }
 
-    fun update(f: (Profile) -> Profile) { _profile.value = f(_profile.value); writeProfile(_profile.value) }
+    fun update(f: (Profile) -> Profile) {
+        _profile.value = f(_profile.value)
+        writeProfile(_profile.value)
+        CrashReporter.syncState(_profile.value, _settings.value, cleared, totalStars)
+    }
 
-    fun updateSettings(f: (Settings) -> Settings) { _settings.value = f(_settings.value); writeSettings(_settings.value) }
+    fun updateSettings(f: (Settings) -> Settings) {
+        _settings.value = f(_settings.value)
+        writeSettings(_settings.value)
+        CrashReporter.syncState(_profile.value, _settings.value, cleared, totalStars)
+        Analytics.syncUserProperties(cleared, _settings.value.scheme.id, _settings.value.notificationsEnabled)
+    }
 
     fun unlockAchievement(id: String) {
         if (id in _achievements.value) return
@@ -269,19 +289,55 @@ object GameRepo {
         _missions.value = Missions.load(prefs, today(), force = true)
     }
 
+    /**
+     * DEBUG BUILDS ONLY (MainActivity calls it when BuildConfig.DEBUG_TOOLS and the launch intent has
+     * `--ez debug_unlock_all true`). Fills the save with a well-played profile for store screenshots:
+     * every level unlocked, the first 1,800 cleared with a realistic star mix, every car, wheel, paint,
+     * finish, wrap, glow, world skin and UI theme owned, plenty of coins and boosters.
+     */
+    fun debugUnlockAll() {
+        val cleared = 1_800
+        for (i in 1..LEVEL_COUNT) {
+            adUnlocked.set(i)
+            if (i <= cleared) {
+                stars[i] = (if (i % 23 == 0) 1 else if (i % 7 == 0) 2 else 3).toByte()
+                best[i] = 18f + (i * 7 % 25) + (i % 10) / 10f
+            }
+        }
+        saveProgress(); recount(); _progressVersion.value++
+        _profile.value = _profile.value.copy(
+            coins = 128_450,
+            ownedCars = Cars.ALL.map { it.id }.toSet(),
+            ownedWheels = com.ngstudio.carparkingmaster.game.input.Wheels.ALL.map { it.id }.toSet(),
+            ownedPaints = Economy.PAINTS.indices.toSet(),
+            ownedFinishes = Finish.entries.map { it.id }.toSet(),
+            ownedDecals = Decal.entries.map { it.id }.toSet(),
+            ownedGlows = Economy.UNDERGLOWS.indices.toSet(),
+            ownedSkins = WorldSkin.entries.map { it.id }.toSet(),
+            ownedThemes = UiThemes.ALL.map { it.id }.toSet(),
+            rewind = 9, ghost = 9, slowmo = 9,
+            onboardingDone = true,
+        )
+        writeProfile(_profile.value)
+        _stats.value = Stats(parks = 2_140, perfects = 640, crashes = 212, cones = 389, distance = 48_200.0, reverse = 6_300.0,
+            coinsEarned = 214_000, threeStars = 1_480, rewinds = 37, playSeconds = 86_400.0)
+        saveStats()
+        Achievements.check(this)
+    }
+
     // ---------------------------------------------------- serialization
     private fun readSettings() = Settings(
         prefs.getFloat("s_music", 0.55f), prefs.getFloat("s_sfx", 0.9f), prefs.getFloat("s_engine", 0.8f), prefs.getBoolean("s_hap", true),
         Scheme.of(prefs.getString("s_scheme", "wheel")!!), prefs.getBoolean("s_left", false), prefs.getFloat("s_size", 1f), prefs.getFloat("s_op", 0.92f),
         prefs.getFloat("s_sens", 1f), prefs.getBoolean("s_center", true), prefs.getString("s_quality", "auto")!!, prefs.getInt("s_fps", 60),
-        prefs.getBoolean("s_sensors", true), prefs.getBoolean("s_showfps", false),
+        prefs.getBoolean("s_sensors", true), prefs.getBoolean("s_showfps", false), prefs.getBoolean("s_notif", true),
     )
 
     private fun writeSettings(s: Settings) = prefs.edit()
         .putFloat("s_music", s.music).putFloat("s_sfx", s.sfx).putFloat("s_engine", s.engine).putBoolean("s_hap", s.haptics)
         .putString("s_scheme", s.scheme.id).putBoolean("s_left", s.leftHanded).putFloat("s_size", s.ctrlSize).putFloat("s_op", s.ctrlOpacity)
         .putFloat("s_sens", s.sensitivity).putBoolean("s_center", s.autoCenter).putString("s_quality", s.quality).putInt("s_fps", s.fps)
-        .putBoolean("s_sensors", s.sensors).putBoolean("s_showfps", s.showFps).apply()
+        .putBoolean("s_sensors", s.sensors).putBoolean("s_showfps", s.showFps).putBoolean("s_notif", s.notificationsEnabled).apply()
 
     private fun ints(s: String?): Set<Int> = s?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
     private fun strs(s: String?): Set<String> = s?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()

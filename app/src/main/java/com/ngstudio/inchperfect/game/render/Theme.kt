@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 /** Look of one district. Colors are 0xRRGGBB. */
 class DistrictLook(

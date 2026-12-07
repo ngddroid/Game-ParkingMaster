@@ -1,14 +1,14 @@
-package com.ngstudio.inchperfect
+package com.ngstudio.carparkingmaster
 
-import com.ngstudio.inchperfect.game.level.Difficulty
-import com.ngstudio.inchperfect.game.level.LEVEL_COUNT
-import com.ngstudio.inchperfect.game.level.Level
-import com.ngstudio.inchperfect.game.level.LevelGenerator
-import com.ngstudio.inchperfect.game.math.Collide
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.sim.Autopilot
-import com.ngstudio.inchperfect.game.sim.Phase
-import com.ngstudio.inchperfect.game.sim.World
+import com.ngstudio.carparkingmaster.game.level.Difficulty
+import com.ngstudio.carparkingmaster.game.level.LEVEL_COUNT
+import com.ngstudio.carparkingmaster.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.LevelGenerator
+import com.ngstudio.carparkingmaster.game.math.Collide
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.sim.Autopilot
+import com.ngstudio.carparkingmaster.game.sim.Phase
+import com.ngstudio.carparkingmaster.game.sim.World
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -35,7 +35,7 @@ class LevelSuiteTest {
 
     data class Result(val n: Int, val ok: Boolean, val why: String, val simTime: Double, val attempts: Int, val ms: Long)
 
-    fun drive(l: Level, spec: com.ngstudio.inchperfect.game.physics.CarSpec = Cars.REF): Pair<Boolean, String> {
+    fun drive(l: Level, spec: com.ngstudio.carparkingmaster.game.physics.CarSpec = Cars.REF): Pair<Boolean, String> {
         val w = World(l, spec)
         val ap = Autopilot(w)
         var t = 0.0

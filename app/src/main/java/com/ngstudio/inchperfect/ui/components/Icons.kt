@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.ui.components
+package com.ngstudio.carparkingmaster.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Ic { GARAGE, STORE, PLAY, LEVELS, REWARDS, SETTINGS, BACK, LOCK, STAR, COIN, PAUSE, RESTART, EYE, REWIND, GHOST, SLOW, SOUND, MUSIC, VIBRATE, CLOSE, CHECK, GIFT, CROWN, TROPHY, CHART, CAR, PALETTE, SPARK, DOC, SHIELD, ROTATE, HORN, CHEST, TARGET, CALENDAR, WHEEL, PLUS, HOME, NEXT }
+enum class Ic { GARAGE, STORE, PLAY, LEVELS, REWARDS, SETTINGS, BACK, LOCK, STAR, COIN, PAUSE, RESTART, EYE, REWIND, GHOST, SLOW, SOUND, MUSIC, VIBRATE, CLOSE, CHECK, GIFT, CROWN, TROPHY, CHART, CAR, PALETTE, SPARK, DOC, SHIELD, ROTATE, HORN, CHEST, TARGET, CALENDAR, WHEEL, PLUS, HOME, NEXT, BELL, DOWNLOAD }
 
 /** Hand-drawn vector icon set (24x24 grid) so the UI has its own consistent look. */
 @Composable
@@ -174,6 +174,15 @@ fun DrawScope.drawIcon(ic: Ic, tint: Color) {
             drawCircle(tint, 9.5f * s, o(12f, 12f), style = stroke)
             drawCircle(tint, 2.8f * s, o(12f, 12f))
             drawLine(tint, o(3f, 12f), o(9f, 12f), stroke.width); drawLine(tint, o(15f, 12f), o(21f, 12f), stroke.width); drawLine(tint, o(12f, 15f), o(12f, 21f), stroke.width)
+        }
+        Ic.BELL -> {
+            drawPath(path { m(6f, 15f); l(6f, 10f); q(6f, 4.5f, 12f, 4.5f); q(18f, 4.5f, 18f, 10f); l(18f, 15f); l(20f, 17.5f); l(4f, 17.5f); close() }, tint, style = stroke)
+            drawArc(tint, 0f, 180f, false, o(9.5f, 17.5f), Size(5f * s, 3.5f * s), style = stroke)
+        }
+        Ic.DOWNLOAD -> {
+            drawLine(tint, o(12f, 4f), o(12f, 15f), stroke.width, StrokeCap.Round)
+            drawPath(path { m(7.5f, 11f); l(12f, 15.5f); l(16.5f, 11f) }, tint, style = stroke)
+            drawPath(path { m(4.5f, 17f); l(4.5f, 19.5f); l(19.5f, 19.5f); l(19.5f, 17f) }, tint, style = stroke)
         }
     }
 }

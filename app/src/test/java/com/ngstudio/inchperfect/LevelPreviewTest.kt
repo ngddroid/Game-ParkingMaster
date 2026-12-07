@@ -1,10 +1,10 @@
-package com.ngstudio.inchperfect
+package com.ngstudio.carparkingmaster
 
-import com.ngstudio.inchperfect.game.level.Level
-import com.ngstudio.inchperfect.game.level.LevelGenerator
-import com.ngstudio.inchperfect.game.level.ObKind
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.Disc
+import com.ngstudio.carparkingmaster.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.LevelGenerator
+import com.ngstudio.carparkingmaster.game.level.ObKind
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.Disc
 import org.junit.Test
 import java.awt.BasicStroke
 import java.awt.Color
@@ -94,18 +94,18 @@ class LevelPreviewTest {
         g.color = Color(0x9bff3c); g.fill(boxPath(car, s, ox, oy))
         for (c in l.coins) { g.color = Color(0xffcc00); g.fill(Ellipse2D.Double((c[0] - 0.4 - ox) * s, (c[1] - 0.4 - oy) * s, 0.8 * s, 0.8 * s)) }
         // simulate autopilot and overlay the driven trajectory
-        val wsim = com.ngstudio.inchperfect.game.sim.World(l, com.ngstudio.inchperfect.game.physics.Cars.REF)
-        val ap = com.ngstudio.inchperfect.game.sim.Autopilot(wsim)
+        val wsim = com.ngstudio.carparkingmaster.game.sim.World(l, com.ngstudio.carparkingmaster.game.physics.Cars.REF)
+        val ap = com.ngstudio.carparkingmaster.game.sim.Autopilot(wsim)
         var t = 0.0; var px0 = Double.NaN; var py0 = 0.0; var info = ""
         g.color = Color(0xff3355); g.stroke = BasicStroke(1.2f)
-        while (t < 300 && wsim.phase == com.ngstudio.inchperfect.game.sim.Phase.PLAYING) {
+        while (t < 300 && wsim.phase == com.ngstudio.carparkingmaster.game.sim.Phase.PLAYING) {
             ap.update(1.0 / 120); wsim.step(1.0 / 120); t += 1.0 / 120
             val b = wsim.body()
             if (!px0.isNaN()) g.drawLine(((px0 - ox) * s).toInt(), ((py0 - oy) * s).toInt(), ((b.cx - ox) * s).toInt(), ((b.cy - oy) * s).toInt())
             px0 = b.cx; py0 = b.cy
             if (ap.done && Math.abs(wsim.car.v) < 1e-4) break
         }
-        if (wsim.phase == com.ngstudio.inchperfect.game.sim.Phase.CRASHED) {
+        if (wsim.phase == com.ngstudio.carparkingmaster.game.sim.Phase.CRASHED) {
             g.color = Color.RED; g.draw(boxPath(wsim.body(), s, ox, oy))
             g.fill(Ellipse2D.Double((wsim.crashX - 0.5 - ox) * s, (wsim.crashY - 0.5 - oy) * s, s, s))
             info = " CRASH ${wsim.crashedInto} step ${ap.idx} t=%.1f".format(t)

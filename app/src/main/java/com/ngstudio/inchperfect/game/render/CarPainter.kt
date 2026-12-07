@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.render
+package com.ngstudio.carparkingmaster.game.render
 
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,11 +8,11 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import com.ngstudio.inchperfect.game.physics.CarDesign
-import com.ngstudio.inchperfect.game.physics.Hood
-import com.ngstudio.inchperfect.game.physics.Lamps
-import com.ngstudio.inchperfect.game.physics.Rear
-import com.ngstudio.inchperfect.game.physics.Roof
+import com.ngstudio.carparkingmaster.game.physics.CarDesign
+import com.ngstudio.carparkingmaster.game.physics.Hood
+import com.ngstudio.carparkingmaster.game.physics.Lamps
+import com.ngstudio.carparkingmaster.game.physics.Rear
+import com.ngstudio.carparkingmaster.game.physics.Roof
 import kotlin.math.max
 import kotlin.math.min
 

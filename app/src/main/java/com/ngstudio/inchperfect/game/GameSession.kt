@@ -1,18 +1,18 @@
-package com.ngstudio.inchperfect.game
+package com.ngstudio.carparkingmaster.game
 
-import com.ngstudio.inchperfect.game.level.Level
-import com.ngstudio.inchperfect.game.level.Weather
-import com.ngstudio.inchperfect.game.math.M
-import com.ngstudio.inchperfect.game.physics.CarSpec
-import com.ngstudio.inchperfect.game.physics.Cars
-import com.ngstudio.inchperfect.game.render.Camera
-import com.ngstudio.inchperfect.game.render.CarLook
-import com.ngstudio.inchperfect.game.render.Particles
-import com.ngstudio.inchperfect.game.render.SkidMarks
-import com.ngstudio.inchperfect.game.sim.Autopilot
-import com.ngstudio.inchperfect.game.sim.Phase
-import com.ngstudio.inchperfect.game.sim.World
-import com.ngstudio.inchperfect.game.sim.WorldEvents
+import com.ngstudio.carparkingmaster.game.level.Level
+import com.ngstudio.carparkingmaster.game.level.Weather
+import com.ngstudio.carparkingmaster.game.math.M
+import com.ngstudio.carparkingmaster.game.physics.CarSpec
+import com.ngstudio.carparkingmaster.game.physics.Cars
+import com.ngstudio.carparkingmaster.game.render.Camera
+import com.ngstudio.carparkingmaster.game.render.CarLook
+import com.ngstudio.carparkingmaster.game.render.Particles
+import com.ngstudio.carparkingmaster.game.render.SkidMarks
+import com.ngstudio.carparkingmaster.game.sim.Autopilot
+import com.ngstudio.carparkingmaster.game.sim.Phase
+import com.ngstudio.carparkingmaster.game.sim.World
+import com.ngstudio.carparkingmaster.game.sim.WorldEvents
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -274,7 +274,7 @@ class GameSession(
         }
         // exhaust puffs and dust when pulling away
         exhaustAcc += dt
-        if (exhaustAcc > 0.12 && spec.engine != com.ngstudio.inchperfect.game.physics.EngineSound.EV) {
+        if (exhaustAcc > 0.12 && spec.engine != com.ngstudio.carparkingmaster.game.physics.EngineSound.EV) {
             exhaustAcc = 0.0
             val ex = b.cx - ca * (b.hl + 0.05) + (-sa) * 0.45; val ey = b.cy - sa * (b.hl + 0.05) + ca * 0.45
             val th = world.input.throttle
@@ -370,15 +370,15 @@ class GameSession(
     fun rewindFlash() = rewindFlash
 
     private fun crashLabel(): String {
-        if (world.phase != com.ngstudio.inchperfect.game.sim.Phase.CRASHED) return ""
+        if (world.phase != com.ngstudio.carparkingmaster.game.sim.Phase.CRASHED) return ""
         return when (world.crashedInto) {
             null -> if (level.traffic.isNotEmpty()) "traffic" else "edge"
-            com.ngstudio.inchperfect.game.level.ObKind.CAR -> if (level.traffic.isNotEmpty() && world.index.hits(world.body()) == null) "traffic" else "car"
-            com.ngstudio.inchperfect.game.level.ObKind.TRUCK, com.ngstudio.inchperfect.game.level.ObKind.BUS, com.ngstudio.inchperfect.game.level.ObKind.VAN -> "truck"
-            com.ngstudio.inchperfect.game.level.ObKind.PILLAR -> if (level.gates.isNotEmpty()) "bollard" else "pillar"
-            com.ngstudio.inchperfect.game.level.ObKind.SIDEWALK -> "kerb"
-            com.ngstudio.inchperfect.game.level.ObKind.HEDGE, com.ngstudio.inchperfect.game.level.ObKind.PLANTER -> "hedge"
-            com.ngstudio.inchperfect.game.level.ObKind.CONTAINER -> "container"
+            com.ngstudio.carparkingmaster.game.level.ObKind.CAR -> if (level.traffic.isNotEmpty() && world.index.hits(world.body()) == null) "traffic" else "car"
+            com.ngstudio.carparkingmaster.game.level.ObKind.TRUCK, com.ngstudio.carparkingmaster.game.level.ObKind.BUS, com.ngstudio.carparkingmaster.game.level.ObKind.VAN -> "truck"
+            com.ngstudio.carparkingmaster.game.level.ObKind.PILLAR -> if (level.gates.isNotEmpty()) "bollard" else "pillar"
+            com.ngstudio.carparkingmaster.game.level.ObKind.SIDEWALK -> "kerb"
+            com.ngstudio.carparkingmaster.game.level.ObKind.HEDGE, com.ngstudio.carparkingmaster.game.level.ObKind.PLANTER -> "hedge"
+            com.ngstudio.carparkingmaster.game.level.ObKind.CONTAINER -> "container"
             else -> "wall"
         }
     }
@@ -403,7 +403,7 @@ class ControlState {
 
     fun resetPedals() { gasHeld = false; brakeHeld = false; throttle = 0.0; brake = 0.0 }
 
-    fun apply(inp: com.ngstudio.inchperfect.game.physics.DriveInput, dt: Double) {
+    fun apply(inp: com.ngstudio.carparkingmaster.game.physics.DriveInput, dt: Double) {
         val tTarget = if (gasHeld) gasAmount else 0.0
         throttle = if (tTarget > throttle) minOf(tTarget, throttle + 4.0 * dt) else maxOf(tTarget, throttle - 8.0 * dt)
         val bTarget = if (brakeHeld) 1.0 else 0.0

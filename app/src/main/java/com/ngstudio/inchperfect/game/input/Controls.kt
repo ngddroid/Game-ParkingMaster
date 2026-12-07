@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.game.input
+package com.ngstudio.carparkingmaster.game.input
 
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -10,7 +10,7 @@ import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.view.MotionEvent
-import com.ngstudio.inchperfect.game.ControlState
+import com.ngstudio.carparkingmaster.game.ControlState
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -171,6 +171,18 @@ class Controls(private val st: ControlState, private val display: Typeface, var 
         st.gasAmount = (1.0 - t * 0.6).coerceIn(0.4, 1.0)
     }
 
+    /**
+     * Tilt angle (degrees, + = right) to a steering amount in -1..1. A small dead zone lets the car drive
+     * straight while the phone is held roughly level; beyond it the response is slightly curved, so small
+     * tilts give fine corrections and full lock arrives at about 28 degrees (scaled by sensitivity).
+     */
+    private fun tiltSteer(roll: Float): Float {
+        val dead = 3f
+        val full = (28f / cfg.sensitivity).coerceAtLeast(dead + 6f)
+        val m = ((kotlin.math.abs(roll) - dead) / (full - dead)).coerceIn(0f, 1f)
+        return Math.signum(roll) * Math.pow(m.toDouble(), 1.25).toFloat()
+    }
+
     /** Called every frame on the game thread. */
     fun update(dt: Float) {
         when (cfg.scheme) {
@@ -190,7 +202,7 @@ class Controls(private val st: ControlState, private val display: Typeface, var 
                 wheelDeg = arrowSteer * maxDeg
             }
             Scheme.TILT -> {
-                val v = if (keySteer != 0) keySteer.toFloat() else (ActiveInput.roll / (26f / cfg.sensitivity)).coerceIn(-1f, 1f)
+                val v = if (keySteer != 0) keySteer.toFloat() else tiltSteer(ActiveInput.roll)
                 st.steerTarget = v.toDouble(); wheelDeg = v * maxDeg
             }
         }

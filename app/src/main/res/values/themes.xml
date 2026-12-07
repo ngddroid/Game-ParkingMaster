@@ -9,7 +9,7 @@
 
     <style name="Theme.InchPerfect.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/midnight</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.InchPerfect</item>
     </style>
 </resources>

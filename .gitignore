@@ -1,0 +1,18 @@
+# Gradle / Kotlin build output and caches
+.gradle/
+.kotlin/
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific SDK path
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS / tooling
+.DS_Store
+__pycache__/

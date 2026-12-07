@@ -1,6 +1,6 @@
-package com.ngstudio.inchperfect.game.level
+package com.ngstudio.carparkingmaster.game.level
 
-import com.ngstudio.inchperfect.game.math.M
+import com.ngstudio.carparkingmaster.game.math.M
 
 const val LEVEL_COUNT = 10_000
 const val LEVELS_PER_DISTRICT = 500

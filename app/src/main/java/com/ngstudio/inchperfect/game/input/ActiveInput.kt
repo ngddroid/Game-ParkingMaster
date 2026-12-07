@@ -1,6 +1,6 @@
-package com.ngstudio.inchperfect.game.input
+package com.ngstudio.carparkingmaster.game.input
 
-import com.ngstudio.inchperfect.game.ControlState
+import com.ngstudio.carparkingmaster.game.ControlState
 
 /** Bridges hardware input (keyboard / tilt sensor) from the Activity to the running level. */
 object ActiveInput {

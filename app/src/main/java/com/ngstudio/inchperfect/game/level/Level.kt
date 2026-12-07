@@ -1,9 +1,9 @@
-package com.ngstudio.inchperfect.game.level
+package com.ngstudio.carparkingmaster.game.level
 
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.Disc
-import com.ngstudio.inchperfect.game.math.Pose
-import com.ngstudio.inchperfect.game.math.Shape
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.Disc
+import com.ngstudio.carparkingmaster.game.math.Pose
+import com.ngstudio.carparkingmaster.game.math.Shape
 
 /** Obstacle kinds. [solid] = contact means crash; soft ones (cones) tumble and cost stars. */
 enum class ObKind(val solid: Boolean, val height: Double) {

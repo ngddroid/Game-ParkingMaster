@@ -1,11 +1,11 @@
-package com.ngstudio.inchperfect.game.level
+package com.ngstudio.carparkingmaster.game.level
 
-import com.ngstudio.inchperfect.game.math.Box
-import com.ngstudio.inchperfect.game.math.Disc
-import com.ngstudio.inchperfect.game.math.M
-import com.ngstudio.inchperfect.game.math.Pose
-import com.ngstudio.inchperfect.game.math.Rng
-import com.ngstudio.inchperfect.game.math.Shape
+import com.ngstudio.carparkingmaster.game.math.Box
+import com.ngstudio.carparkingmaster.game.math.Disc
+import com.ngstudio.carparkingmaster.game.math.M
+import com.ngstudio.carparkingmaster.game.math.Pose
+import com.ngstudio.carparkingmaster.game.math.Rng
+import com.ngstudio.carparkingmaster.game.math.Shape
 
 /**
  * Deterministic level factory: level n always produces the identical layout on every device.
@@ -233,7 +233,7 @@ object Validator {
         // the bay must be free of solid obstacles
         for (o in l.obstacles) {
             if (!o.kind.solid) continue
-            if (com.ngstudio.inchperfect.game.math.Collide.overlap(o.shape, Box(bay.cx, bay.cy, bay.hl - 0.3, bay.hw - 0.2, bay.a))) return false
+            if (com.ngstudio.carparkingmaster.game.math.Collide.overlap(o.shape, Box(bay.cx, bay.cy, bay.hl - 0.3, bay.hw - 0.2, bay.a))) return false
         }
         return true
     }

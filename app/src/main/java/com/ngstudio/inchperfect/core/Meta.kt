@@ -1,4 +1,4 @@
-package com.ngstudio.inchperfect.core
+package com.ngstudio.carparkingmaster.core
 
 import android.content.Context
 import android.content.SharedPreferences
