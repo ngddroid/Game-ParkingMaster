@@ -66,6 +66,7 @@ fun LegalScreen(doc: String, onBack: () -> Unit) {
                                 val uri = request.url
                                 when (uri.scheme) {
                                     "mailto" -> runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
+                                    "tel" -> runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, uri)) }
                                     "http", "https" -> runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                                     "file" -> {
                                         val name = uri.lastPathSegment.orEmpty()

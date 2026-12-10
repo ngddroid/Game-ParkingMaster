@@ -237,6 +237,56 @@ a:visited { color: var(--link-visited); }
 
 .intro { border-left-color: var(--car); }
 
+/* "In short" summary box with check marks */
+.short { border-left-color: var(--lime-deep); }
+.short ul { list-style: none; padding-left: 0; }
+.short li { position: relative; padding-left: 30px; margin-bottom: 0.55em; }
+.short li::before {
+  content: "\2713";
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--lime-deep);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 21px;
+  text-align: center;
+}
+
+/* Studio identity block: NG Studio logo + label + name */
+.studio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+.studio img { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 14px; }
+.studio-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.studio-name {
+  display: block;
+  font-family: "Bungee", "Arial Black", sans-serif;
+  font-size: 21px;
+  line-height: 1.2;
+  color: var(--car-deep);
+}
+.studio-sub { display: block; font-size: 13.5px; color: var(--ink-soft); }
+.address { margin-top: 6px; line-height: 1.6; }
+
 /* ---------- Table of contents ---------- */
 
 .toc { border-left-color: var(--lime-deep); }
@@ -441,6 +491,9 @@ a:visited { color: var(--link-visited); }
   .toc li::marker { color: var(--car); }
 
   .note { border-color: rgba(25, 227, 255, 0.3); }
+  .short { border-left-color: var(--lime); }
+  .short li::before { background: var(--lime); color: var(--navy); }
+  .studio-name { color: var(--car); }
 
   .suits-row { opacity: 0.75; }
   .powered-label { color: var(--bay); }
@@ -479,3 +532,10 @@ html.in-app strong { color: #FFFFFF; }
 html.in-app .toc a { color: var(--ink); border-bottom-color: rgba(25, 227, 255, 0.5); }
 html.in-app .toc li::marker { color: var(--car); }
 html.in-app .note { border-color: rgba(25, 227, 255, 0.3); }
+html.in-app .short { border-left-color: var(--lime); }
+html.in-app .short li::before { background: var(--lime); color: var(--navy); }
+html.in-app .studio-name { color: var(--car); }
+
+/* Studio card on the home page */
+.home .studio-card { margin: 22px auto 0; max-width: 520px; text-align: left; }
+.home .studio-card .studio { margin: 0 0 8px; }
